@@ -40,7 +40,8 @@ public class UserService {
 
     public void signUp(SignUpRequest signUpRequest) {
         var roles = new ArrayList<Role>();
-        StreamSupport.stream(roleRepository.findAll().spliterator(), false).filter(r -> r.getRole() == UserRole.USER)
+        StreamSupport.stream(roleRepository.findAll().spliterator(), false)
+                .filter(r -> r.getRole().name().equals(UserRole.USER.name()))
                 .findFirst().ifPresent(role -> roles.add(mapper.roleToDomain(role)));
         userRepository.save(mapper.userToDatasource(new User(signUpRequest.login(),
                 passwordEncoder.encode(signUpRequest.password()), roles)));

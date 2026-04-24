@@ -20,7 +20,7 @@ public class JwtProvider {
 
     public String getAccessToken(User user) {
         return Jwts.builder().subject(user.getLogin())
-                .expiration(Date.from(Instant.now().plusSeconds(300)))
+                .expiration(Date.from(Instant.now().plusSeconds(900)))
                 .claim("uuid", user.getUuid())
                 .claim("roles", user.getRoles().stream().map(Role::getAuthority).toArray())
                 .signWith(key).compact();
@@ -28,7 +28,7 @@ public class JwtProvider {
 
     public String getRefreshToken(User user) {
         return Jwts.builder().subject(user.getLogin())
-                .expiration(Date.from(Instant.now().plusSeconds(1800)))
+                .expiration(Date.from(Instant.now().plusSeconds(604800)))// 1 week.
                 .claim("uuid", user.getUuid()).signWith(key).compact();
     }
 

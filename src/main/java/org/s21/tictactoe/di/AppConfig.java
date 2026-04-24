@@ -1,18 +1,17 @@
 package org.s21.tictactoe.di;
 
-import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import org.s21.tictactoe.datasource.model.GameEntity;
 import org.s21.tictactoe.datasource.model.RoleEntity;
 import org.s21.tictactoe.datasource.model.UserEntity;
+import org.s21.tictactoe.datasource.model.UserRole;
 import org.s21.tictactoe.datasource.repository.GameRepository;
 import org.s21.tictactoe.datasource.repository.RoleRepository;
 import org.s21.tictactoe.datasource.repository.UserRepository;
-import org.s21.tictactoe.domain.model.UserRole;
-import org.s21.tictactoe.domain.service.AuthFilter;
-import org.s21.tictactoe.domain.service.AuthorizationService;
-import org.s21.tictactoe.domain.service.DomainService;
-import org.s21.tictactoe.domain.service.UserService;
+import org.s21.tictactoe.domain.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -21,24 +20,25 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import javax.crypto.SecretKey;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.UUID;
 
 @Configuration
 public class AppConfig {
-    private final SecretKey key = Jwts.SIG.HS256.key().build();
     @Autowired
-    GameRepository gameRepository;
+    private GameRepository gameRepository;
     @Autowired
-    UserRepository userRepository;
+    private UserRepository userRepository;
     @Autowired
-    RoleRepository roleRepository;
+    private RoleRepository roleRepository;
+    @Value("${app.secret}")
+    private String secret;
 
     @Bean
     public AuthorizationService authorizationService() {
-        return new AuthorizationService(key);
+        return new AuthorizationService(userService(),
+                new JwtProvider(Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret))));
     }
 
     @Bean
@@ -72,7 +72,7 @@ public class AppConfig {
                     "[[0,0,0],[0,0,0],[0,0,0]]", state, users.get(x), users.get(o)
             ));
         }
-        return new DomainService(gameRepository);
+        return new DomainService(gameRepository, userService());
     }
 
     @Bean
@@ -85,7 +85,8 @@ public class AppConfig {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .securityMatcher("/game/**", "/user/**")
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-                .addFilterBefore(new AuthFilter(key), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new AuthFilter(new JwtProvider(Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret)))),
+                        UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 }

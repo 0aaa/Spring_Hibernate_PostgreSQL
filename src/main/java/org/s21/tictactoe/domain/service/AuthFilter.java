@@ -9,30 +9,27 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.GenericFilterBean;
 
-import javax.crypto.SecretKey;
 import java.io.IOException;
 
 public class AuthFilter extends GenericFilterBean {
     private final JwtProvider jwtProvider;
     private final JwtUtil jwtUtil;
 
-    public AuthFilter(SecretKey key) {
-        jwtProvider = new JwtProvider(key);
+    public AuthFilter(JwtProvider jwtProvider) {
+        this.jwtProvider = jwtProvider;
         jwtUtil = new JwtUtil();
     }
 
     @Override
-    public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
+    public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
+            throws IOException, ServletException {
         var httpResponse = (HttpServletResponse) servletResponse;
         var header = ((HttpServletRequest) servletRequest).getHeader("Authorization");
         if (header != null) {
             var bearer = header.split("Bearer ");
             if (bearer.length == 2 && jwtProvider.validateAccessToken(bearer[1])) {
-                var claims = jwtProvider.retrieveClaims(bearer[1]).getPayload();
-                var authentication = jwtUtil.getAuthentication(claims);
-                authentication.setAuthenticated(true);
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-                servletRequest.setAttribute("userId", claims.get("uuid"));
+                SecurityContextHolder.getContext().setAuthentication(jwtUtil
+                        .getAuthentication(jwtProvider.retrieveClaims(bearer[1]).getPayload()));
                 filterChain.doFilter(servletRequest, httpResponse);
                 return;
             }

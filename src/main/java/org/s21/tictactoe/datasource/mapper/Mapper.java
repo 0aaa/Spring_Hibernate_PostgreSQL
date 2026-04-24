@@ -2,6 +2,7 @@ package org.s21.tictactoe.datasource.mapper;
 
 import org.s21.tictactoe.datasource.model.*;
 import org.s21.tictactoe.domain.model.*;
+import org.s21.tictactoe.domain.model.UserRole;
 import tools.jackson.databind.ObjectMapper;
 
 public class Mapper {
@@ -32,11 +33,11 @@ public class Mapper {
     }
 
     public Role roleToDomain(RoleEntity role) {
-        return new Role(role.getId(), role.getRole());
+        return new Role(role.getId(), UserRole.valueOf(role.getRole().name()));
     }
 
     public RoleEntity roleToDatasource(Role role) {
-        return new RoleEntity(role.uuid(), role.role());
+        return new RoleEntity(role.uuid(), org.s21.tictactoe.datasource.model.UserRole.valueOf(role.role().name()));
     }
 
     public RefreshToken refreshTokenToDomain(RefreshTokenEntity refreshToken) {

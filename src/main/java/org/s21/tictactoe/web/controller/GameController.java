@@ -1,8 +1,8 @@
 package org.s21.tictactoe.web.controller;
 
-import jakarta.servlet.ServletRequest;
 import org.s21.tictactoe.domain.service.DomainService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.s21.tictactoe.web.mapper.Mapper;
 
@@ -25,15 +25,13 @@ public class GameController {
     }
 
     @GetMapping("/games")
-    public ResponseEntity<?> getAvailable(ServletRequest request) {
-        return ResponseEntity.ok(service.getAvailable(UUID.fromString(request.getAttribute("userId").toString()))
-                .stream().map(mapper::gameToWeb));
+    public ResponseEntity<?> getAvailable(@AuthenticationPrincipal String id) {
+        return ResponseEntity.ok(service.getAvailable(UUID.fromString(id)).stream().map(mapper::gameToWeb));
     }
 
     @GetMapping("/completed")
-    public ResponseEntity<?> getCompleted(ServletRequest request) {
-        return ResponseEntity.ok(service.getCompleted(UUID.fromString(request.getAttribute("userId").toString()))
-                .stream().map(mapper::gameToWeb));
+    public ResponseEntity<?> getCompleted(@AuthenticationPrincipal String id) {
+        return ResponseEntity.ok(service.getCompleted(UUID.fromString(id)).stream().map(mapper::gameToWeb));
     }
 
     @GetMapping("/nBestPlayers/{n}")
@@ -47,10 +45,9 @@ public class GameController {
     }
 
     @PutMapping("/{uuid}")
-    public ResponseEntity<?> put(@PathVariable(name = "uuid") String uuid, ServletRequest request,
+    public ResponseEntity<?> put(@PathVariable(name = "uuid") String uuid, @AuthenticationPrincipal String userId,
                                  @RequestBody int move) {
-        String msg = switch (service.checkBoard(UUID.fromString(uuid),
-                (UUID)request.getAttribute("userId"), move % 10, move / 10)) {
+        String msg = switch (service.checkBoard(UUID.fromString(uuid), UUID.fromString(userId), move % 10, move / 10)) {
             case 1 -> "Error: game not found.";
             case 2 -> "Error: game is over.";
             case 3 -> "Error: waiting for player.";

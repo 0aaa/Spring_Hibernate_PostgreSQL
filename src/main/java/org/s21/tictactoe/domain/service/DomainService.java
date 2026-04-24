@@ -4,7 +4,6 @@ import org.s21.tictactoe.datasource.mapper.Mapper;
 import org.s21.tictactoe.datasource.repository.GameRepository;
 import org.s21.tictactoe.domain.model.Game;
 import org.s21.tictactoe.domain.model.Win;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Arrays;
 import java.util.List;
@@ -14,15 +13,15 @@ import java.util.stream.StreamSupport;
 public class DomainService {
     private final int MAX_SCORE = 10;
     private final GameRepository gameRepository;
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
     private final Mapper mapper;
     private final int NOT_OVER = -1000;
     public final static int DIM = 3;
     public final static UUID computerUuid = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
-    public DomainService(GameRepository gameRepository) {
+    public DomainService(GameRepository gameRepository, UserService userService) {
         this.gameRepository = gameRepository;
+        this.userService = userService;
         mapper = new Mapper();
     }
 

@@ -16,6 +16,7 @@ public class JwtAuthentication implements Authentication {
 
     public JwtAuthentication(Claims claims) {
         this.claims = claims;
+        status = true;
     }
 
     @Override

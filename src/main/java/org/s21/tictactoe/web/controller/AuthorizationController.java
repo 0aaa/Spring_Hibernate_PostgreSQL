@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.s21.tictactoe.web.model.SignUpRequestDto;
 
 @RestController
-@RequestMapping("/authorization")
+@RequestMapping("/auth")
 public class AuthorizationController {
     private final AuthorizationService service;
     private final Mapper mapper;
